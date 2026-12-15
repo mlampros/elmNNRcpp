@@ -110,8 +110,8 @@ testthat::test_that("satlins and elm_train give the same results with 1 and seve
   }
 
   r1 = run(1)
-  r4 = run(4)
+  r2 = run(2)                                                        # CRAN allows at most 2 cores during checks
 
-  testthat::expect_identical(r1$s, r4$s)
-  testthat::expect_equal(r1$f, r4$f, tolerance = 1e-8)
+  testthat::expect_identical(r1$s, r2$s)
+  testthat::expect_equal(r1$f, r2$f, tolerance = 1e-8)
 })
