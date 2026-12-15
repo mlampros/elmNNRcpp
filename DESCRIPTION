@@ -15,6 +15,7 @@ LinkingTo: Rcpp, RcppArmadillo (>= 0.8)
 Suggests: testthat,
     covr,
     knitr,
-    rmarkdown
+    rmarkdown,
+    RhpcBLASctl
 VignetteBuilder: knitr
 RoxygenNote: 7.3.2
