@@ -84,34 +84,4 @@ testthat::test_that("elm_train and elm_predict with 'tribas' match a base-R comp
   testthat::expect_equal(elm_predict(fit, x), H %*% fit$outweight, tolerance = 1e-8)
 })
 
-
-testthat::test_that("tribas and elm_train give the same results with 1 and several threads", {
-
-  testthat::skip_if_not_installed("RhpcBLASctl")
-
-  data(Boston, package = "KernelKnn", envir = environment())
-
-  B = as.matrix(Boston)
-  dimnames(B) = NULL
-
-  set.seed(2)
-  big = matrix(stats::rnorm(2e4, sd = 3), nrow = 200)
-
-  old_omp = RhpcBLASctl::omp_get_max_threads()
-  old_blas = RhpcBLASctl::blas_get_num_procs()
-  on.exit(RhpcBLASctl::omp_set_num_threads(old_omp), add = TRUE)
-  on.exit(RhpcBLASctl::blas_set_num_threads(old_blas), add = TRUE)
-
-  run = function(threads) {
-    RhpcBLASctl::omp_set_num_threads(threads)
-    RhpcBLASctl::blas_set_num_threads(threads)
-    list(t = tribas(big),
-         f = elm_train(B[, -14], matrix(B[, 14], ncol = 1), nhid = 20, actfun = "tribas", bias = TRUE, seed = 1)$fitted_values)
-  }
-
-  r1 = run(1)
-  r4 = run(4)
-
-  testthat::expect_identical(r1$t, r4$t)
-  testthat::expect_equal(r1$f, r4$f, tolerance = 1e-8)
-})
+# the 1-thread vs several-threads test is in test-F2-thread-test-base-r.R
