@@ -100,28 +100,4 @@ testthat::test_that("the formula interface predicts its fitted values with leaky
   testthat::expect_equal(as.vector(predict(fit, newdata = df)), as.vector(fitted(fit)), tolerance = 1e-8)
 })
 
-
-testthat::test_that("leaky-relu training and prediction give the same results with 1 and several threads", {
-
-  testthat::skip_if_not_installed("RhpcBLASctl")
-
-  d = boston_F3()
-
-  old_omp = RhpcBLASctl::omp_get_max_threads()
-  old_blas = RhpcBLASctl::blas_get_num_procs()
-  on.exit(RhpcBLASctl::omp_set_num_threads(old_omp), add = TRUE)
-  on.exit(RhpcBLASctl::blas_set_num_threads(old_blas), add = TRUE)
-
-  run = function(threads) {
-    RhpcBLASctl::omp_set_num_threads(threads)
-    RhpcBLASctl::blas_set_num_threads(threads)
-    fit = elm_train(d$x, d$y, nhid = 20, actfun = "relu", init_weights = "uniform_negative", bias = TRUE, leaky_relu_alpha = 0.1)
-    list(f = fit$fitted_values, p = elm_predict(fit, d$x_new))
-  }
-
-  r1 = run(1)
-  r4 = run(4)
-
-  testthat::expect_equal(r1$f, r4$f, tolerance = 1e-8)
-  testthat::expect_equal(r1$p, r4$p, tolerance = 1e-8)
-})
+# the 1-thread vs several-threads test is in test-F3-thread-test-base-r.R
