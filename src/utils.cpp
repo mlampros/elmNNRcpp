@@ -44,7 +44,7 @@ arma::mat tribas(arma::mat x) {
 
   arma::uvec idx_condition = arma::find(x >= -1.0 && x <= 1.0);
 
-  arma::uvec idx_NOT_condition = arma::find(x < -1.0 && x > 1.0);
+  arma::uvec idx_NOT_condition = arma::find(x < -1.0 || x > 1.0);
 
   if (idx_condition.n_elem > 0) {
 
