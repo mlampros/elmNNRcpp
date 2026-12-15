@@ -62,16 +62,25 @@ run_threads_F2 = function(threads, input_file) {
   env = c(OMP_NUM_THREADS = n, OMP_THREAD_LIMIT = n, OPENBLAS_NUM_THREADS = n, MKL_NUM_THREADS = n,
           BLIS_NUM_THREADS = n, GOTO_NUM_THREADS = n, VECLIB_MAXIMUM_THREADS = n)
 
-  status = system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", shQuote(script)),
-                   env = paste0(names(env), "=", env), stdout = FALSE, stderr = FALSE)
+  old = Sys.getenv(names(env), unset = NA, names = TRUE)        # on Windows system2(env = ) does not work for Rscript,
+  on.exit({                                                     # so the child inherits them from this process
+    if (any(!is.na(old))) do.call(Sys.setenv, as.list(old[!is.na(old)]))
+    if (any(is.na(old))) Sys.unsetenv(names(old)[is.na(old)])
+  }, add = TRUE)
+  do.call(Sys.setenv, as.list(env))
 
-  testthat::expect_identical(as.integer(status), 0L)
+  out = suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", shQuote(script)),
+                                 stdout = TRUE, stderr = TRUE))
+  status = attr(out, "status")
+  if (is.null(status)) status = 0L
+
+  testthat::expect_identical(as.integer(status), 0L, info = paste(out, collapse = "\n"))
 
   readRDS(out_file)
 }
 
 
-testthat::test_that("tribas and elm_train give the same results with 1 and several threads", {
+testthat::test_that("tribas and elm_train give the same results with 1 and 2 threads", {
 
   data(Boston, package = "KernelKnn", envir = environment())
 
@@ -88,9 +97,9 @@ testthat::test_that("tribas and elm_train give the same results with 1 and sever
   saveRDS(list(big = big, x = B[, -14], y = matrix(B[, 14], ncol = 1)), input_file)
 
   r1 = run_threads_F2(1, input_file)
-  r4 = run_threads_F2(4, input_file)
+  r2 = run_threads_F2(2, input_file)                                 # CRAN allows at most 2 threads
 
-  testthat::expect_identical(r1$t, r4$t)
+  testthat::expect_identical(r1$t, r2$t)
   testthat::expect_identical(r1$t, tribas(big))                      # the same code as in this process
-  testthat::expect_equal(r1$f, r4$f, tolerance = 1e-8)
+  testthat::expect_equal(r1$f, r2$f, tolerance = 1e-8)
 })
