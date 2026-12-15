@@ -1,4 +1,9 @@
 
+## elmNNRcpp 1.0.6
+
+* The 'satlins' activation function now clips values to -1 and to 1 at the same time. Before, values below -1 were left unchanged whenever any value of the hidden layer was 1 or more. Results of models trained with `actfun = 'satlins'` can change.
+
+
 ## elmNNRcpp 1.0.5
 
 * I updated the `Makevars` and `Makevars.win` files by adding `-DARMA_USE_CURRENT` (see issue: https://github.com/RcppCore/RcppArmadillo/issues/476)

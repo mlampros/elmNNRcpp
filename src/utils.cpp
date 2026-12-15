@@ -26,12 +26,9 @@ arma::mat satlins(arma::mat x) {
     x(idx_greater).fill(1.0);
   }
 
-  else {
+  if (idx_less.n_elem > 0) {
 
-    if (idx_less.n_elem > 0) {
-
-      x(idx_less).fill(-1.0);
-    }
+    x(idx_less).fill(-1.0);
   }
 
   return x;
