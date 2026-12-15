@@ -73,6 +73,8 @@ elm <- function(formula, data, nhid, actfun, init_weights = "normal_gaussian", b
   class(fit) <- "elm"
 
   fit$formula <- stats::terms(mf)
+  fit$xlevels <- stats::.getXlevels(fit$formula, mf)
+  fit$contrasts <- attr(mm, "contrasts")
   fit$call <- sys.call()
   fit$nhid <- nhid
   fit$actfun <- actfun
@@ -143,7 +145,8 @@ fitted.elm <- function(object, ...){
 #' Wrapper for \code{\link{elm_predict}}.
 #' @export
 #' @param object elm model fitted with \code{\link{elm}}.
-#' @param newdata data.frame with the new data
+#' @param newdata data.frame with the new data. Factor and character predictors are coded with the
+#' levels seen in training; a level not seen in training gives an error.
 #' @param type only used with classification, can be either "class", "prob", "raw", 
 #' which are class (vector), probability (matrix) or the output of the elm function (matrix).
 #' @param ... not used
@@ -156,13 +159,11 @@ predict.elm <- function(object, newdata, type=c("class", "prob", "raw"), ...){
   if (missing(newdata)){
     predictions <- object$predictions
   } else {
-    f <- object$formula
-    
-    y_name <- as.character(f[[2]])
-    newdata[y_name] <- 1 # just a value, not used
+    # the response is not needed; factor levels and contrasts are those of the training data
+    f <- stats::delete.response(object$formula)
 
-    mf <- stats::model.frame(object$formula, data = newdata)
-    mm <- stats::model.matrix(f, mf)
+    mf <- stats::model.frame(f, data = newdata, xlev = object$xlevels)
+    mm <- stats::model.matrix(f, mf, contrasts.arg = object$contrasts)
     x <- mm[,-1, drop=FALSE]
     
     predictions <- elm_predict(unclass(object), newdata = x, normalize = (type=="prob"))

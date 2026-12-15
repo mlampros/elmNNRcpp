@@ -4,6 +4,7 @@
 * The 'satlins' activation function now clips values to -1 and to 1 at the same time. Before, values below -1 were left unchanged whenever any value of the hidden layer was 1 or more. Results of models trained with `actfun = 'satlins'` can change.
 * The 'tribas' (triangular basis) activation function now returns 0 for values below -1 or above 1, as in the original 'elmNN' package. Before, these values were left unchanged. Results of models trained with `actfun = 'tribas'` can change.
 * `elm_predict()` (and `predict()` of the formula interface) now uses the `leaky_relu_alpha` of the trained model. Before, predictions of a model trained with `actfun = 'relu'` and `leaky_relu_alpha` other than 0 used plain relu, so they did not match the fitted values. The model returned by `elm_train()` has a new last element `alpha`; models saved by older versions have none and predict with plain relu, as before. Predictions of leaky-relu models change.
+* `predict()` of the formula interface (`elm()`) now codes factor and character predictors of `newdata` with the levels and contrasts seen in training, as `predict.lm()` does. Before, the dummy columns were built from the values in `newdata` alone: predicting a single row or a subset of the levels failed, and a level not seen in training silently shifted the predictions of other levels. A level not seen in training is now an error that names the variable and the level. Models fitted by older versions predict as before. Results change only for inputs that failed or were wrong.
 
 
 ## elmNNRcpp 1.0.5

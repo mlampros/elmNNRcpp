@@ -9,7 +9,8 @@
 \arguments{
 \item{object}{elm model fitted with \code{\link{elm}}.}
 
-\item{newdata}{data.frame with the new data}
+\item{newdata}{data.frame with the new data. Factor and character predictors are coded with the
+levels seen in training; a level not seen in training gives an error.}
 
 \item{type}{only used with classification, can be either "class", "prob", "raw", 
 which are class (vector), probability (matrix) or the output of the elm function (matrix).}
