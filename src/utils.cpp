@@ -26,12 +26,9 @@ arma::mat satlins(arma::mat x) {
     x(idx_greater).fill(1.0);
   }
 
-  else {
+  if (idx_less.n_elem > 0) {
 
-    if (idx_less.n_elem > 0) {
-
-      x(idx_less).fill(-1.0);
-    }
+    x(idx_less).fill(-1.0);
   }
 
   return x;
@@ -47,7 +44,7 @@ arma::mat tribas(arma::mat x) {
 
   arma::uvec idx_condition = arma::find(x >= -1.0 && x <= 1.0);
 
-  arma::uvec idx_NOT_condition = arma::find(x < -1.0 && x > 1.0);
+  arma::uvec idx_NOT_condition = arma::find(x < -1.0 || x > 1.0);
 
   if (idx_condition.n_elem > 0) {
 
@@ -368,7 +365,9 @@ Rcpp::List elm_train_rcpp(arma::mat& x,
 
   return Rcpp::List::create(Rcpp::Named("inpweight") = inpweight, Rcpp::Named("biashid") = biashid, Rcpp::Named("outweight") = outweight, Rcpp::Named("actfun") = actfun,
 
-                            Rcpp::Named("nhid") = nhid, Rcpp::Named("predictions") = Y, Rcpp::Named("fitted_values") = Y, Rcpp::Named("residuals") = residuals);
+                            Rcpp::Named("nhid") = nhid, Rcpp::Named("predictions") = Y, Rcpp::Named("fitted_values") = Y, Rcpp::Named("residuals") = residuals,
+
+                            Rcpp::Named("alpha") = alpha);      // leaky-relu alpha, used by 'elm_predict_rcpp' (appended so that the other elements keep their positions)
 }
 
 
@@ -408,6 +407,13 @@ arma::mat elm_predict_rcpp(Rcpp::List object, arma::mat &newdata, bool normalize
 
   std::string actfun = Rcpp::as<std::string>(object[3]);
 
+  double alpha = 0.0;                                           // models saved by older versions have no 'alpha' element: plain relu, as before
+
+  if (object.containsElementNamed("alpha")) {
+
+    alpha = Rcpp::as<double>(object["alpha"]);
+  }
+
   int transpose_COLS = newdata.n_rows;
 
   // arma::mat TV_P = newdata.t();
@@ -426,7 +432,7 @@ arma::mat elm_predict_rcpp(Rcpp::List object, arma::mat &newdata, bool normalize
     tmpHTest += biasMatrixTE;
   }
 
-  arma::mat HTest = activation_functions(tmpHTest, actfun);
+  arma::mat HTest = activation_functions(tmpHTest, actfun, alpha);
 
   arma::mat predictions = HTest.t() * outweight;
 

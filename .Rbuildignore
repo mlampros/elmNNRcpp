@@ -9,3 +9,9 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^CLAUDE\.md$
+^FINDINGS\.md$
+^PERF_BASELINE\.md$
+^REFACTOR\.md$
+^REVIEW\.md$
+^\.claude$
