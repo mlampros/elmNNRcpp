@@ -1,8 +1,8 @@
 Package: elmNNRcpp
 Type: Package
 Title: The Extreme Learning Machine Algorithm
-Version: 1.0.5
-Date: 2025-09-15
+Version: 1.0.6
+Date: 2026-12-18
 Authors@R: c( person(given = "Lampros", family = "Mouselimis", email = "mouselimislampros@gmail.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0002-8024-1546")), person(given = "Alberto", family = "Gosso", email = "gosso.alberto@gmail.com", role = "aut"), person(given = "Edwin", family = "de Jonge", email = "edwindjonge@gmail.com", role = "ctb", comment = c(ORCID = "0000-0002-6580-4718", comment = "Github Contributor")) )
 BugReports: https://github.com/mlampros/elmNNRcpp/issues
 URL: https://github.com/mlampros/elmNNRcpp, https://mlampros.github.io/elmNNRcpp/
