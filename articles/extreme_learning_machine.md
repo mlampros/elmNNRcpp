@@ -107,7 +107,7 @@ fit_elm = elm_train(xtr, ytr, nhid = 1000, actfun = 'purelin',
     ## The computation of the Moore-Pseudo-inverse starts ...
     ## The computation is finished!
     ## 
-    ## Time to complete : 0.05102134 secs
+    ## Time to complete : 0.0400815 secs
 
 ``` r
 
@@ -213,7 +213,7 @@ fit_elm_class = elm_train(xtr_class, ytr_class, nhid = 1000, actfun = 'relu',
     ## The computation of the Moore-Pseudo-inverse starts ...
     ## The computation is finished!
     ## 
-    ## Time to complete : 0.02448225 secs
+    ## Time to complete : 0.02071524 secs
 
 ``` r
 
